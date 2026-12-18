@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function cuenta(lista) {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in lista;
+    }
+
+    // App "Mi salud" (compartida con 3 cuentas)
+    match /salud/{doc}    { allow read, write: if cuenta(['salas90rosalia@gmail.com','miguel.salas86@gmail.com','susurro4890@gmail.com']); }
+    match /archivos/{doc} { allow read, write: if cuenta(['salas90rosalia@gmail.com','miguel.salas86@gmail.com','susurro4890@gmail.com']); }
+
+    // App "Salud familiar" (solo Rosalía)
+    match /familia/{doc}          { allow read, write: if cuenta(['salas90rosalia@gmail.com']); }
+    match /familia_archivos/{doc} { allow read, write: if cuenta(['salas90rosalia@gmail.com']); }
+  }
+}
