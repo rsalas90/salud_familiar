@@ -271,6 +271,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
       <button class="btn">Guardar medida</button>
     </form>
     <div>
+      <div class="card" id="leoSeed" hidden style="margin-bottom:14px"><p style="margin:0" id="leoSeedTxt"></p><button class="btn" type="button" data-seed="leo">Añadir su historial</button></div>
       <div class="grid" id="leoTiles"></div>
       <h3 style="font-size:18px;margin-top:22px">Peso</h3>
       <div class="fig" id="leoFigP" style="min-height:240px"><svg aria-label="Peso de Leo"></svg></div>
@@ -292,6 +293,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
       <button class="btn">Guardar medida</button>
     </form>
     <div>
+      <div class="card" id="lucasSeed" hidden style="margin-bottom:14px"><p style="margin:0" id="lucasSeedTxt"></p><button class="btn" type="button" data-seed="lucas">Añadir su historial</button></div>
       <div class="grid" id="lucasTiles"></div>
       <h3 style="font-size:18px;margin-top:22px">Peso</h3>
       <div class="fig" id="lucasFigP" style="min-height:240px"><svg aria-label="Peso de Lucas"></svg></div>
@@ -457,7 +459,7 @@ function svgLine(W,H,{series,lines=[],band=null,unit=''}){
   if(band&&(band.min!=null||band.max!=null)){const yt=band.max!=null?y(band.max):T,yb=band.min!=null?y(band.min):H-B;o+=`<rect x="${L}" y="${yt}" width="${W-L-R}" height="${Math.max(0,yb-yt)}" fill="var(--ok)" opacity=".1"/><text x="${W-R-4}" y="${yt+14}" text-anchor="end" font-size="12" fill="var(--ok)">Rango de referencia</text>`}
   for(const v of nice(v0,v1,sm?4:5))o+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${esc(fmtN(v))}</text>`;
   for(const l of lines)o+=`<line x1="${L}" x2="${W-R}" y1="${y(l.y)}" y2="${y(l.y)}" stroke="${l.c}" stroke-dasharray="5 4" opacity=".8"/><text x="${L+6}" y="${y(l.y)-5}" font-size="12" fill="${l.c}">${esc(l.label)}</text>`;
-  const k=sm?3:5;for(let i=0;i<=k;i++){const t=t0+(t1-t0)*i/k,d=new Date(t);o+=`<text x="${x(t)}" y="${H-B+18}" text-anchor="${i===0?'start':i===k?'end':'middle'}" font-size="12" fill="var(--mut)">${esc(d.toLocaleDateString('es-ES',{day:'numeric',month:'short'}))}</text>`}
+  const k=sm?3:5;for(let i=0;i<=k;i++){const t=t0+(t1-t0)*i/k,d=new Date(t);o+=`<text x="${x(t)}" y="${H-B+18}" text-anchor="${i===0?'start':i===k?'end':'middle'}" font-size="12" fill="var(--mut)">${esc(t1-t0>300*864e5?d.toLocaleDateString('es-ES',{month:'short',year:'2-digit'}):d.toLocaleDateString('es-ES',{day:'numeric',month:'short'}))}</text>`}
   for(const s of series){const p=[...s.pts].sort((a,b)=>a.t-b.t);if(p.length>1)o+=`<path d="${p.map((q,i)=>(i?'L':'M')+x(q.t).toFixed(1)+' '+y(q.v).toFixed(1)).join('')}" fill="none" stroke="${s.line||s.c}" stroke-width="${s.line?1.2:2.2}" stroke-linejoin="round"/>`;
     o+=p.map(q=>`<circle cx="${x(q.t)}" cy="${y(q.v)}" r="${p.length>60?2.5:4}" fill="${q.c||s.c}" stroke="var(--bg)" stroke-width="1.5"><title>${esc(fmtDT(q.lab)+': '+fmtN(q.v)+' '+unit)}</title></circle>`).join('')}
   return o;
@@ -750,8 +752,12 @@ $('#psForm').onsubmit=e=>{e.preventDefault();const f=e.target,v=num(f.v.value);i
   save('peso');f.reset();f.f.value=today();renderAll();toast(ex?'Peso de ese día actualizado':'Peso guardado')};
 
 /* ---------- resumen ---------- */
-/* ---------- datos iniciales de Lucas (de su nota de pesos) ---------- */
-const SEED={lucas:[['2026-05-16',2.885,49,'Hospital · perímetro cefálico 35 cm'],['2026-05-17',2.815,null,'Hospital'],['2026-05-18',2.705,null,'Hospital'],['2026-05-19',2.82,null,'Farmacia'],['2026-05-20',2.75,null,'Hospital'],['2026-05-22',2.77,49.5,'SS · perímetro cefálico 34,5 cm'],['2026-05-23',2.97,null,'Farmacia'],['2026-05-29',3.025,50.5,'SS'],['2026-05-29',3.16,null,'Farmacia'],['2026-06-04',3.12,null,'SS'],['2026-06-09',3.48,null,'Farmacia'],['2026-06-16',3.5,null,'Gabriela'],['2026-06-19',3.71,null,'Farmacia'],['2026-07-01',4.04,null,'Farmacia'],['2026-07-11',4.4,null,'Farmacia'],['2026-07-13',4.34,null,'Gabriela'],['2026-08-16',5.745,null,'Farmacia CR'],['2026-08-25',6.1,null,'Farmacia'],['2026-09-07',6.7,null,'Farmacia'],['2026-09-14',6.7,63,'Gabriela'],['2026-10-13',7.8,null,'Farmacia'],['2026-11-17',8.015,68.5,'Gabriela']]};
+/* ---------- datos iniciales de Leo y Lucas (de sus notas de pesos) ---------- */
+const SEED={leo:[['2023-07-11',3.17,49.5,'SS'],['2023-07-13',2.895,null,'SS'],['2023-07-17',3.09,null,'SS'],['2023-07-21',3.1,52.5,'Sanitas/Gabriela'],['2023-07-22',3.26,null,'Farmacia'],['2023-07-25',3.33,52,'SS'],['2023-07-25',3.285,53,'Sanitas/Gabriela'],['2023-07-25',3.37,null,'Farmacia'],['2023-07-29',3.5,null,'Farmacia'],['2023-07-31',3.6,null,'Sanitas/Gabriela'],['2023-08-07',3.8,54,'SS'],['2023-08-08',3.95,null,'Farmacia CR'],['2023-08-12',4.1,null,'Farmacia CR'],['2023-08-21',4.32,null,'Farmacia CR'],['2023-08-28',4.62,null,'Farmacia'],['2023-09-01',4.75,null,'Farmacia'],['2023-09-08',5,null,'Farmacia'],['2023-09-11',4.97,58,'SS · perímetro cefálico 39 cm'],['2023-10-02',5.68,null,'Farmacia'],['2023-10-25',6.2,null,'Farmacia'],['2023-11-02',6.35,63,'Sanitas/Gabriela'],['2023-11-13',6.43,null,'SS'],['2023-12-20',7.18,null,'Sanitas/Gabriela'],['2024-05-13',9.3,null,'Farmacia'],['2024-06-11',9,76,'Sanitas/Gabriela'],['2024-07-16',9.2,null,'Sanitas/Gabriela'],['2024-09-16',9.4,null,'Sanitas/Gabriela'],['2025-01-28',10.6,null,'Sanitas/Gabriela']],lucas:[['2026-05-16',2.885,49,'Hospital · perímetro cefálico 35 cm'],['2026-05-17',2.815,null,'Hospital'],['2026-05-18',2.705,null,'Hospital'],['2026-05-19',2.82,null,'Farmacia'],['2026-05-20',2.75,null,'Hospital'],['2026-05-22',2.77,49.5,'SS · perímetro cefálico 34,5 cm'],['2026-05-23',2.97,null,'Farmacia'],['2026-05-29',3.025,50.5,'SS'],['2026-05-29',3.16,null,'Farmacia'],['2026-06-04',3.12,null,'SS'],['2026-06-09',3.48,null,'Farmacia'],['2026-06-16',3.5,null,'Gabriela'],['2026-06-19',3.71,null,'Farmacia'],['2026-07-01',4.04,null,'Farmacia'],['2026-07-11',4.4,null,'Farmacia'],['2026-07-13',4.34,null,'Gabriela'],['2026-08-16',5.745,null,'Farmacia CR'],['2026-08-25',6.1,null,'Farmacia'],['2026-09-07',6.7,null,'Farmacia'],['2026-09-14',6.7,63,'Gabriela'],['2026-10-13',7.8,null,'Farmacia'],['2026-11-17',8.015,68.5,'Gabriela']]};
+const seedKey=r=>r.f+'|'+(r.p??'')+'|'+(r.a??'');
+function seedMissing(k){const have=new Set((S[k]||[]).map(seedKey));return(SEED[k]||[]).map(([f,p,a,n],i)=>({id:'s'+k+i,f,p,a,n})).filter(r=>!have.has(seedKey(r)))}
+function seedAdd(k){const miss=seedMissing(k);if(!miss.length)return 0;S[k]=(S[k]||[]).concat(miss);save(k);try{localStorage.setItem('saludfam_seed_'+k,'1')}catch(e){}renderAll();return miss.length}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-seed]');if(!b)return;const n=seedAdd(b.dataset.seed);toast(n?`Añadidas ${n} medidas de ${KIDS[b.dataset.seed].n}`:'Ya estaban todas')});
 function seedKids(){for(const k of Object.keys(SEED)){const fl='saludfam_seed_'+k;let done=false;try{done=!!localStorage.getItem(fl)}catch(e){}
   if(done)continue;if(!(S[k]||[]).length){S[k]=SEED[k].map(([f,p,a,n],i)=>({id:'s'+k+i,f,p,a,n}));save(k);renderAll()}try{localStorage.setItem(fl,'1')}catch(e){}}}
 
@@ -763,6 +769,7 @@ function edad(born,d){let m=(+d.slice(0,4)-+born.slice(0,4))*12+(+d.slice(5,7)-+
 const fmtKgK=v=>v.toLocaleString('es-ES',{maximumFractionDigits:3})+' kg';
 const fmtCm=v=>fmtN(Math.round(v*10)/10)+' cm';
 function renderKid(k){
+  {const miss=seedMissing(k);$('#'+k+'Seed').hidden=!miss.length;if(miss.length)$('#'+k+'SeedTxt').textContent=`Tengo guardado su historial de la nota de pesos: ${miss.length} medida${miss.length>1?'s':''} que aún no están en la app.`}
   const K=KIDS[k],L=[...(S[k]||[])].sort((a,b)=>a.f.localeCompare(b.f)),t=today();
   $('#'+k+'Sub').textContent=`Nació el ${fmtD(K.born)} · tiene ${edad(K.born,t)}`;
   const P=L.filter(r=>r.p!=null),Al=L.filter(r=>r.a!=null),lp=P[P.length-1],la=Al[Al.length-1];
